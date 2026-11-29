@@ -1,0 +1,27 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model PlayingWithNeon {
+  id    Int    @id @default(autoincrement())
+  name  String
+  value Float? @db.Real
+
+  @@map("playing_with_neon")
+}
+
+model Todo {
+  id          Int       @id @default(autoincrement())
+  title       String    @db.VarChar(255)
+  description String?
+  completed   Boolean   @default(false)
+  dueDate     DateTime? @db.Date
+  priority    String    @default("Medium")
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
