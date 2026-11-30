@@ -1,8 +1,6 @@
 import { NextResponse } from "next/server";
 import { testDatabaseConnection } from "@/lib/db";
 
-export const dynamic = "force-dynamic";
-
 export async function GET() {
   try {
     const connected = await testDatabaseConnection();
