@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
+import { connection } from "next/server";
 import { testDatabaseConnection } from "@/lib/db";
 
 export async function GET() {
+  await connection();
+
   try {
     const connected = await testDatabaseConnection();
 
