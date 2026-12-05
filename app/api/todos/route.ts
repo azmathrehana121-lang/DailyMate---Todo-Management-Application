@@ -1,11 +1,32 @@
 
 import { NextResponse } from "next/server";
+import { headers } from "next/headers";
 import { prisma } from "@/lib/prisma";
+import { auth } from "@/lib/auth";
 
-// GET: Fetch all tasks
+// Check whether the user is signed in
+async function getCurrentUser() {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+
+  return session?.user ?? null;
+}
+
+// GET: Fetch only the signed-in user's tasks
 export async function GET() {
   try {
+    const user = await getCurrentUser();
+
+    if (!user) {
+      return NextResponse.json(
+        { error: "Unauthorized. Please sign in." },
+        { status: 401 }
+      );
+    }
+
     const todos = await prisma.todo.findMany({
+      where: { userId: user.id },
       orderBy: { id: "desc" },
     });
 
@@ -19,6 +40,7 @@ export async function GET() {
     );
   } catch (error) {
     console.error("GET todos error:", error);
+
     return NextResponse.json(
       { error: "Failed to fetch tasks" },
       { status: 500 }
@@ -26,9 +48,18 @@ export async function GET() {
   }
 }
 
-// POST: Add a new task
+// POST: Add a task for the signed-in user
 export async function POST(request: Request) {
   try {
+    const user = await getCurrentUser();
+
+    if (!user) {
+      return NextResponse.json(
+        { error: "Unauthorized. Please sign in." },
+        { status: 401 }
+      );
+    }
+
     const body = await request.json();
 
     const title =
@@ -62,6 +93,7 @@ export async function POST(request: Request) {
         title,
         priority,
         dueDate,
+        userId: user.id,
       },
     });
 
@@ -76,6 +108,7 @@ export async function POST(request: Request) {
     );
   } catch (error) {
     console.error("POST todos error:", error);
+
     return NextResponse.json(
       { error: "Failed to add task" },
       { status: 500 }

@@ -10,4 +10,8 @@
  */
 export type * from './models/PlayingWithNeon'
 export type * from './models/Todo'
+export type * from './models/User'
+export type * from './models/Session'
+export type * from './models/Account'
+export type * from './models/Verification'
 export type * from './commonInputTypes'
